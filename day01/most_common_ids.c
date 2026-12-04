@@ -11,7 +11,8 @@ void fill_linenums_array(FILE* file, int linecount, int linenums_array[]);
 void print_int_array(int k, int array[k]);
 int get_min(int k, int array[k]);
 int get_max(int k, int array[k]);
-int get_max_index(int k, int array[k], int exceptions[]);
+//beware, rewriting signature. be careful
+int get_max_index(int k, int array[k], int uniques[k], int exceptions[]);
 bool contains(int k, int array[k], int n);
 int num_of_uniques(int k, int array[k]);
 int get_highest_val_position(int range, int frequency[range]);
@@ -21,8 +22,8 @@ void build_frequency_array(int k, int array[k], int unique_count, int uniques[un
 
 int main(void){
 	// Load file and get linecount
+	//FILE* file = fopen("./input.txt", "r");
 	FILE* file = fopen("./input.txt", "r");
-	//FILE* file = fopen("./test.txt", "r");
 	int linecount = get_linecount(file);
 
 	// Create an array of each line and fill it
@@ -44,9 +45,9 @@ int main(void){
 	print_int_array(unique_count, frequency);
 	// TODO: select the top 3 most frequent and show the numbers
 	int most_frequent_three[3] = {-1, -1, -1};
-	int index1 = get_max_index(unique_count, frequency, most_frequent_three);
-	int index2 = get_max_index(unique_count, frequency, most_frequent_three);
-	int index3 = get_max_index(unique_count, frequency, most_frequent_three);
+	int index1 = get_max_index(unique_count, frequency, uniques, most_frequent_three);
+	int index2 = get_max_index(unique_count, frequency, uniques, most_frequent_three);
+	int index3 = get_max_index(unique_count, frequency, uniques, most_frequent_three);
 	
 	printf("most frequent 3 indices: %d %d %d\n", index1, index2, index3);
 	printf("frequency[indexn] %d %d %d\n", index1, index2, index3);
@@ -147,46 +148,66 @@ but what does it really return? the index to the frquency array. i ultimately ne
 */
 //frequency array
 // 6   //[0]6 [1]:1 [2]:4 [3]:3 [4]:2 [5]:5    // { 6, 5, -1}
-int get_max_index(int k, int array[k], int exceptions[]){
+// (unique_count, frequency, uniques, most_frequent_three)
+int get_max_index(int k, int array[k], int uniques[k], int exceptions[]){
 	int max = 0;
+	int value = 0;
 	int max_index;
 	int i = 0;
 	int j = 0;
 	int exception_count = 0;
 
 	for(int d = 0; d < 3; d++)
-		if (exceptions[d] != -1) exception_count++; // if an exception has been set, increase exception count
+		if (exceptions[d] != -1) exception_count++;
 
 	for(i = 0; i < k; i++) {
+		printf("uniques[%d]: %d ", i, uniques[i]);
+		printf("frequency[%d]: %d ", i, array[i]);
 		for(j = 0; j < 3; j++){
 			// if (!exception_count || ((exception_count == 2) && (i == k))) continue;
 			// if frequency = exception, go to the next frequency
-			printf("if %d is %d, which is in exceptions[j:%d], increment i from %d to %d \n", array[i], exceptions[j], j, i, i+1);
-			if (array[i] == exceptions[j]) i++;		
+			//printf("if %d is %d, which is in exceptions[j:%d], increment i from %d to %d \n", array[i], exceptions[j], j, i, i+1);
+			if (uniques[i] == exceptions[j]) {
+				// TODO: this never prints for some reason...
+				printf("u[%d] is an exception. incrementing i", i);
+				i++;	
+			}
 		}
 		
 		// since i do an i++ on even the last exception,
 		// i could maybe do an i-- to counter it if need be?
 		// if its on the last exception and last digit
 		// yes it seems even on the last check i advance i blindly
+
+
+		/*
+			Well. Submitted answer and it was wrong :(. Too low..
+			I think it's because i am pulling frequencies when seeing them, rather than the values they point to do I don't reselect. causes me to remove many values at once rather than targeted removal of the value in question.
+			
+			Basically exceptions needs to hold the unique value
+			I mean if i bring in the unique array as an argument,
+			I can solve the full answer at that point in here.
+			Very stufed potato function but w/e, pretty comes later.
+		 */
 		if (i > k-1 && exception_count > 1) break;
 		printf(" %d > %d? ", max, array[i]);
 		if(max > array[i]){
  			max = max; 
-			// TODO: this is the problem.
-			// max_index = max;
 			printf("max: %d   ", max);
 			printf("max index: %d   ", i);
 		}
 		else {
 			max = array[i];
 			max_index = i;
+			value = uniques[i];
 			printf("max: %d   ", array[i]);
 			printf("max index: %d   ", i);
+			printf("uniques[i]: %d", uniques[i]);
+			printf("value: %d\n", value);
 		}
 		printf("\n");
 	}
-	exceptions[exception_count]= max;
+	exceptions[exception_count]= value;
 	for(j = 0; j < 3; j++) printf("%d ", exceptions[j]);
 	printf("\n");
 	return max_index;
