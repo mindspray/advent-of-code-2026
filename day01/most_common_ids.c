@@ -21,15 +21,15 @@ void build_frequency_array(int k, int array[k], int unique_count, int uniques[un
 
 int main(void){
 	// Load file and get linecount
+	//FILE* file = fopen("./input.txt", "r");
 	FILE* file = fopen("./input.txt", "r");
 	int linecount = get_linecount(file);
-	printf("linecount: %d\n", linecount);
+
 	// Create an array of each line and fill it
 	int linenums_array[linecount];
 	fill_linenums_array(file, linecount, linenums_array);
-	printf("linenums array ");
 	print_int_array(linecount, linenums_array);
-	// count up the unique numbers to create a minimal array to hold them
+	// count up the unique numbers to create a minimal array to hold them. TODO: this is fucked i think..
 	int unique_count = num_of_uniques(linecount, linenums_array);
 	printf("creating uniques array of (unique_count) length: %d\n", unique_count);
 	int uniques[unique_count];
@@ -44,11 +44,27 @@ int main(void){
 	print_int_array(unique_count, frequency);
 	// TODO: select the top 3 most frequent and show the numbers
 	int most_frequent_three[3] = {-1, -1, -1};
-	get_max_index(unique_count, frequency, most_frequent_three);
+	int index1 = get_max_index(unique_count, frequency, most_frequent_three);
+	int index2 = get_max_index(unique_count, frequency, most_frequent_three);
+	int index3 = get_max_index(unique_count, frequency, most_frequent_three);
+	
+	printf("most frequent 3 indices: %d %d %d\n", index1, index2, index3);
+	printf("frequency[indexn] %d %d %d\n", index1, index2, index3);
+	printf("most frequent 3 values?: %d %d %d\n", uniques[index1], uniques[index2], uniques[index3]);
 	//most_frequent_three[0] = get_most_frequent(unique_count, frequency, linenums_array, most_frequent_three);
+	int unique_product = 0;
+	for (int i = 0; i < unique_count; i++){
+		unique_product += frequency[i];
+	}
+	printf("unique product(should be %d): %d\n", linecount, unique_product);
 	
 	printf("most frequent array ");
 	print_int_array(3, most_frequent_three);
+
+	/* i need to match up the frequency array with the index1 index2 index3
+AHA! eUREKA! I need to link the ordered max indices back to the indices tey came from in frequency, THEN use the indices pulled from frequecy to match to uniques. for some reason the max indices is like, giving me the. wel it is pulling the max values, but not giving me their index. frequency array shows 6 at position 0, and i keep getting 6 as the highest frequency. it is, but I need the frequencies index.
+*/
+
 
 	printf("\n\n");
 	fclose(file);
@@ -88,9 +104,11 @@ void fill_linenums_array(FILE* file, int linecount, int linenums_array[]){
 }
 
 void print_int_array(int k, int array[k]){
-	printf("{ ");
-	for (int i = 0; i < k; i++) printf("%d:%d ", i, array[i]);
-	printf(" }\n\n");
+	for (int i = 0; i < k; i++) {
+		if (!(i%18)) printf("\n");
+		printf("%3.3d:%d ", i, array[i]);
+	}
+	printf("\n");
 }
 
 int get_min(int k, int array[k]){
@@ -114,27 +132,64 @@ int get_max(int k, int array[k]){
 	return max;
 }
 
+									   // { -1, -1, -1 } { 7, -1, -1}
+/* 
+This gets the max index of a given array, sans a list of exceptions for max value to check against.
+It first checks if any exceptions are given and increments an exception count, to set an exception
+for the next max value found for the next time ths function is run.
+
+for every digit of the given array, for every exception, if that array digit matches that excption, advance the given array to the next digit 
+ok the function works.
+
+but what does it really return? the index to the frquency array. i ultimately need the index of the top 3 highest frequency array elements. I guess i get them?? there's no way it's 7 6 5. those sound like frequencies rath... nm those are the exceptions i guess. i stored the top 3 frequencies rathr than their index, which is what I need to access the uniques array.
+*/
+//frequency array
+// 6   //[0]6 [1]:1 [2]:4 [3]:3 [4]:2 [5]:5    // { 6, 5, -1}
 int get_max_index(int k, int array[k], int exceptions[]){
-	
 	int max = 0;
+	int max_index;
 	int i = 0;
 	int j = 0;
-	//for(j = 0; j < 3; j++){
-		for(i = 0; i < k; i++) {
-			//if(exceptions[j] == -1) break;
-			if(j == 0) max = (max > array[i]) ? max : array[i];
-			if(j > 0 && array[i] != exceptions[j-1]) {
-				// i need to set
-				max = (max > array[i]) ? max : array[i];
-			} else {
-				continue;
-			}
+	int exception_count = 0;
+
+	for(int d = 0; d < 3; d++)
+		if (exceptions[d] != -1) exception_count++; // if an exception has been set, increase exception count
+
+	for(i = 0; i < k; i++) {
+		for(j = 0; j < 3; j++){
+			// if (!exception_count || ((exception_count == 2) && (i == k))) continue;
+			// if frequency = exception, go to the next frequency
+			printf("if %d is %d, which is in exceptions[j:%d], increment i from %d to %d \n", array[i], exceptions[j], j, i, i+1);
+			if (array[i] == exceptions[j]) i++;		
 		}
-		exceptions[j]= max;
-		printf("set exception[%d] = %d\n", j, max);
-	//}
-	return i;
+		
+		// since i do an i++ on even the last exception,
+		// i could maybe do an i-- to counter it if need be?
+		// if its on the last exception and last digit
+		// yes it seems even on the last check i advance i blindly
+		if (i > k-1 && exception_count > 1) break;
+		printf(" %d > %d? ", max, array[i]);
+		if(max > array[i]){
+ 			max = max; 
+			// TODO: this is the problem.
+			// max_index = max;
+			printf("max: %d   ", max);
+			printf("max index: %d   ", i);
+		}
+		else {
+			max = array[i];
+			max_index = i;
+			printf("max: %d   ", array[i]);
+			printf("max index: %d   ", i);
+		}
+		printf("\n");
+	}
+	exceptions[exception_count]= max;
+	for(j = 0; j < 3; j++) printf("%d ", exceptions[j]);
+	printf("\n");
+	return max_index;
 }
+
 
 bool contains(int k, int array[k], int n){
 	for (int i = 0; i < k; i++)
@@ -147,22 +202,24 @@ int num_of_uniques(int k, int array[k]){
 	int count = 1; 
 	seen[0] = array[0]; // set 0th seen to 0th original
 	for (int i = 1; i < k; i++){ // for the 1st to last element of original
-		//printf("i vs count: %d vs %d. About to check %d ", i, count, array[i]);
+		//printf("i vs count: %d vs %d. About to check %d \n", i, count, array[i]);
 		if (!contains(k, seen, array[i])){ //if original[i] isn't in seen
 			// if (!(i % 4)) printf("\n");
-			//printf("found unique %d\n", array[i]);
+			printf("found unique %d\n", array[i]);
 			// by using i, elements are scattered by index where they were seen.
 			// by using seen[count], it front loads the array
 			seen[count] = array[i];
 			count++;
 		} else {
-			//printf("dupe(%d), not adding to count.\n", array[i]);
+			printf("dupe(%d), not adding to count.\n", array[i]);
 		}
 	}
+	printf("\ncount (in num_of_uniques): %d ", count);
+	printf("Last discovered unique: %d", seen[count-1]);
 	printf("\n\n");
 	printf("seen in num_of_uniques ");
-	// print_int_array(k-(k-count), seen); // use if seen[count]
-	print_int_array(count, seen);
+	print_int_array(k-(k-count), seen); // use if seen[count]
+	//print_int_array(count, seen);
 	return count;
 }
 
@@ -193,30 +250,16 @@ void build_frequency_array(int k, int array[k], int unique_count, int uniques[un
 		when match found, increment that i in freq_array[i];
 	*/
 	printf("uniques: %d full: %d\n", unique_count, k);
-	printf("first check unique[0] %d vs %d array[0]\n", uniques[0], array[0]);
-	printf("first check unique[1] %d vs %d array[1]\n", uniques[1], array[1]);
-	printf("first check unique[2] %d vs %d array[2]\n", uniques[2], array[2]);
+	printf("\n");
 	for(int i = 0; i < unique_count; i++){
 		for (int j = 0; j < k; j++){
 			//if (!(j % 3)) printf("\n");
-			// printf("checking %d == %d  ", uniques[i], array[j]);
 			if (uniques[i] == array[j]) freq_array[i]++;
 		}
-		//printf("\n\nOnto the next number!\n\n");
 		//freq_array[array[i]]++;
 	}
 }
 
-//int get_most_frequent(int unique_count, int frequency[unique_count], int linenums_array[], int seen[]){
-//	int max_index = 0;
-//	max_index = get_max_index(unique_count, frequency);
-//	return linenums_array[max_index];
-//	
-//	// for (int i = 0; i < unique_count; i++){
-//	// 	for (int j = 0; j < linecount; j++){
-//	// 	}
-//	// }
-//}
 
 int get_highest_val_position(int range, int frequency[range]){
 	int position = 0;
