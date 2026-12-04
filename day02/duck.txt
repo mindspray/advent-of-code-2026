@@ -1,0 +1,16 @@
+I am trying to  get the top 3 most frequent numbers in an array of numbers.
+
+I take a file with newline separated numbers and read every character.
+I count the newlines (minus the last one) and get the linecount 
+I then create an array big enough to hold linecount number of ints.
+I fill the array with characters converted to ints converted to reconstructed number per newline, turning {"5","3","6"} {"4","2","1"} into { 536, 421 }
+
+it is at this point i am a bit lost.
+
+Now I need to actually tackle the problem of finding the top 3 most frequent.
+
+I need an array the size of unique number count
+well really I need an array of the uniques
+once i have that I can, per element, count their appearances and mark them.
+then use that frequency to call that number.
+Then I can go along the array
