@@ -21,8 +21,8 @@ void build_frequency_array(int k, int array[k], int unique_count, int uniques[un
 
 int main(void){
 	// Load file and get linecount
-	//FILE* file = fopen("./input.txt", "r");
 	FILE* file = fopen("./input.txt", "r");
+	//FILE* file = fopen("./test.txt", "r");
 	int linecount = get_linecount(file);
 
 	// Create an array of each line and fill it
@@ -51,6 +51,8 @@ int main(void){
 	printf("most frequent 3 indices: %d %d %d\n", index1, index2, index3);
 	printf("frequency[indexn] %d %d %d\n", index1, index2, index3);
 	printf("most frequent 3 values?: %d %d %d\n", uniques[index1], uniques[index2], uniques[index3]);
+	int theanswer = uniques[index1] * uniques[index2] * uniques[index3];
+	printf("\n\n\t\t\t THE ANSWER IS....\t\t %d\n", theanswer);
 	//most_frequent_three[0] = get_most_frequent(unique_count, frequency, linenums_array, most_frequent_three);
 	int unique_product = 0;
 	for (int i = 0; i < unique_count; i++){
