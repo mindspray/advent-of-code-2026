@@ -18,8 +18,8 @@ void build_frequency_array(int k, int array[k], int unique_count, int uniques[un
 
 int main(void){
 	// Load file and get linecount
-	//FILE* file = fopen("./input.txt", "r");
-	FILE* file = fopen("./test.txt", "r");
+	FILE* file = fopen("./input.txt", "r");
+	//FILE* file = fopen("./test.txt", "r");
 	int linecount = get_linecount(file);
 
 	// Create an array of each line and fill it
@@ -181,34 +181,34 @@ int get_least_index(int k, int array[k], int uniques[k], int exceptions[]){
 		skip = 0;
 		printf("i=%d checking %d. ", i, uniques[i]);
 		for(j = 0; j < 3; j++){ // for every exception
+			if (exception_count == 0) break;
 			if(uniques[i] == exceptions[j]){
 				skip = 1; // if exception, set skip flag
-				printf("exception! ");
+				printf("exception!\n");
 			}
 		}
-		printf("\n");
 			// neither while nor if is satisfactory here. it will skip to one that isn't an exception, but the next will be
 			// inadequate solution. this function needs simplifying/refactoring
 			// if i'm going by every element in the original loop, i shouldn't need to update i anywhere else
 			// if i need i to advance, I should break or continue. but i'm in another loop, so maybe I just need to set
 			// a flag in the i loop that if a certain flag is set
 		if (skip) continue; // skip to next digit
-		printf("it is not in exceptions. \n");
+		if (exception_count > 0) printf("no exceptions. ");
 		if (i > k-1 && exception_count > 1) break; // if out of bounds break out
-		printf("old min %d < %d proposed min? ", min, array[i]);
-		if(min < array[i]){
+		printf("%d < %d? ", min, array[i]);
+		if(min <= array[i]){
  			min = min; 
 			// i may need to set exception from here too
 			
-			printf("min: %d   ", min);
-			printf("min index: %d   ", i);
+			printf("min is %d   ", min);
+			printf("min index: %d   ", min_index);
 		}
 		else {
 			min = array[i];
 			min_index = i;
 			value = uniques[i];
-			printf("min: %d   ", array[i]);
-			printf("min index: %d   ", i);
+			printf("min is %d  ", array[i]);
+			printf("min index: %d  ", i);
 			printf("uniques[i]: %d  ", uniques[i]);
 			printf("value: %d", value);
 		}
