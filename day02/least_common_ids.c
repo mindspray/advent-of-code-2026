@@ -7,74 +7,86 @@ int ctoi(char c);
 int power(int n, int k);
 int get_linecount(FILE* file);
 int reconstruct_number(int line[LINELEN], int place);
-void fill_linenums_array(FILE* file, int linecount, int linenums_array[]);
+void fill_ids_by_line(FILE* file, int linecount, int ids_by_line[]);
 void print_int_array(int k, int array[k]);
 int get_least_index(int k, int array[k], int uniques[k], int exceptions[]);
 int get_max_index(int k, int array[k], int uniques[k], int exceptions[]);
 bool contains(int k, int array[k], int n);
 int num_of_uniques(int k, int array[k]);
-void generate_unique_array(int k, int array[k], int unique_count, int uniques[unique_count]);
-void build_frequency_array(int k, int array[k], int unique_count, int uniques[unique_count], int freq_array[unique_count]);
+void generate_unique_freq_array(int k, int array[k], int uniques[], int freq[]);
+void build_freq_array(int k, int array[k], int unique_count, int uniques[unique_count], int freq_array[unique_count]);
+void print_freq_graph(int k, int data[k], int freq[k]);
+void generate_freqs(int k, int array[k], int freqs[k]);
+
+/* 
+  So what I think is happening is in the full list, I am marking in a list the unique values, giving them indices that match when i see the first appearance. however i may need to record the last appearance as the index if that makes sense... but it shouln't matter i think.
+*/
 
 int main(void){
-	// Load file and get linecount
 	FILE* file = fopen("./input.txt", "r");
 	//FILE* file = fopen("./test.txt", "r");
 	int linecount = get_linecount(file);
 
 	// Create an array of each line and fill it
-	int linenums_array[linecount];
-	fill_linenums_array(file, linecount, linenums_array);
-	print_int_array(linecount, linenums_array);
+	int ids_by_line[linecount];
+	int freqs_by_id[linecount];
+	for (int i = 0; i < linecount; i++) freqs_by_id[i] = 0;
+	fill_ids_by_line(file, linecount, ids_by_line);
+	generate_freqs(linecount, ids_by_line, freqs_by_id);
+	printf("first id: %d   ", ids_by_line[0]);
+	printf("last id: %d\n", ids_by_line[linecount-1]);
+
+	print_int_array(linecount, freqs_by_id);
+	//print_int_array(linecount, ids_by_line);
 	// count up the unique numbers to create a minimal array to hold them. TODO: this is fucked i think..
-	int unique_count = num_of_uniques(linecount, linenums_array);
-	printf("creating uniques array of (unique_count) length: %d\n", unique_count);
-	int uniques[unique_count];
-	generate_unique_array(linecount, linenums_array, unique_count, uniques);
-	printf("uniques(%d):\n", unique_count);
-	print_int_array(unique_count, uniques);
-	// count the frequency of each number in the original array using the unique as a key
-	int frequency[unique_count];
-	for (int i = 0; i < unique_count; i++) frequency[i] = 0;
-	build_frequency_array(linecount, linenums_array, unique_count, uniques, frequency);
-	printf("frequency array");
-	print_int_array(unique_count, frequency);
+	// int unique_count = num_of_uniques(linecount, ids_by_line);
+	// printf("creating uniques array of (unique_count) length: %d\n", unique_count);
+	// int uniques[unique_count];
+	// int freq[unique_count];
+	// for (int i = 0; i < unique_count; i++) freq[i] = 0;
+	// generate_unique_freq_array(linecount, ids_by_line, uniques, freq);
+	//printf("uniques(%d):\n", unique_count);
+	//print_int_array(unique_count, uniques);
+	// count the freq of each number in the original array using the unique as a key
+	//build_freq_array(linecount, ids_by_line, unique_count, uniques, freq);
+	//printf("freq array");
+	//print_int_array(unique_count, freq);
 	// TODO: select the top 3 most frequent and show the numbers
 
-	// 	TODO: THIS NEEDS TO CHANGE
-	//	TODO: CAPICHE?
+	// print_freq_graph(unique_count, uniques, freq);
 
-	int most_frequent_three[3] = {-1, -1, -1};
-	int index1 = get_max_index(unique_count, frequency, uniques, most_frequent_three);
-	int index2 = get_max_index(unique_count, frequency, uniques, most_frequent_three);
-	int index3 = get_max_index(unique_count, frequency, uniques, most_frequent_three);
-	int least_frequent_three[3] = {-1, -1, -1};
-	int index4 = get_least_index(unique_count, frequency, uniques, least_frequent_three);
-	int index5 = get_least_index(unique_count, frequency, uniques, least_frequent_three);
-	int index6 = get_least_index(unique_count, frequency, uniques, least_frequent_three);
-	
-	printf("most frequent 3 indices: %d %d %d\n", index1, index2, index3);
-	printf("frequency[indexn] %d %d %d\n", index1, index2, index3);
-	printf("most frequent 3 values?: %d %d %d\n", uniques[index1], uniques[index2], uniques[index3]);
-	int theanswer = uniques[index1] * uniques[index2] * uniques[index3];
-	printf("\n\n\t\t\t THE ANSWER IS....\t\t %d\n", theanswer);
-	printf("\n");
-	printf("\n");
+	// int most_frequent_three[3] = {-1, -1, -1};
+	// int index1 = get_max_index(unique_count, freq, uniques, most_frequent_three);
+	// int index2 = get_max_index(unique_count, freq, uniques, most_frequent_three);
+	// int index3 = get_max_index(unique_count, freq, uniques, most_frequent_three);
+	// int least_frequent_three[3] = {-1, -1, -1};
+	// int index4 = get_least_index(unique_count, freq, uniques, least_frequent_three);
+	// int index5 = get_least_index(unique_count, freq, uniques, least_frequent_three);
+	// int index6 = get_least_index(unique_count, freq, uniques, least_frequent_three);
 
-	printf("least frequent 3 indices: %d %d %d\n", index4, index5, index6);
-	printf("frequency[indexn] %d %d %d\n", index4, index5, index6);
-	printf("least frequent 3 values?: %d %d %d\n", uniques[index4], uniques[index5], uniques[index6]);
-	long theanswer2 = uniques[index4] * uniques[index5] * uniques[index6];
-	printf("\n\n\t\t\t THE SECOND ANSWER IS....\t\t %ld\n", theanswer2);
-	//most_frequent_three[0] = get_most_frequent(unique_count, frequency, linenums_array, most_frequent_three);
-	int unique_product = 0;
-	for (int i = 0; i < unique_count; i++){
-		unique_product += frequency[i];
-	}
-	printf("unique product(should be %d): %d\n", linecount, unique_product);
 	
-	printf("most frequent array ");
-	print_int_array(3, most_frequent_three);
+	// printf("most frequent 3 indices: %d %d %d\n", index1, index2, index3);
+	// printf("freq[indexn] %d %d %d\n", index1, index2, index3);
+	// printf("most frequent 3 values?: %d %d %d\n", uniques[index1], uniques[index2], uniques[index3]);
+	// int theanswer = uniques[index1] * uniques[index2] * uniques[index3];
+	// printf("\n\n\t\t\t THE ANSWER IS....\t\t %d\n", theanswer);
+	// printf("\n");
+	// printf("\n");
+
+	// printf("least frequent 3 indices: %d %d %d\n", index4, index5, index6);
+	// printf("freq[indexn] %d %d %d\n", index4, index5, index6);
+	// printf("least frequent 3 values?: %d %d %d\n", uniques[index4], uniques[index5], uniques[index6]);
+	// long theanswer2 = uniques[index4] * uniques[index5] * uniques[index6];
+	// printf("\n\n\t\t\t THE SECOND ANSWER IS....\t\t %ld\n", theanswer2);
+	// //most_frequent_three[0] = get_most_frequent(unique_count, freq, ids_by_line, most_frequent_three);
+	// int unique_product = 0;
+	// for (int i = 0; i < unique_count; i++){
+	// 	unique_product += freq[i];
+	// }
+	// printf("unique product(should be %d): %d\n", linecount, unique_product);
+	// 
+	// printf("most frequent array ");
+	// print_int_array(3, most_frequent_three);
 
 	printf("\n\n");
 	fclose(file);
@@ -92,7 +104,7 @@ int reconstruct_number(int line[LINELEN], int place){
 	return result;
 }
 
-void fill_linenums_array(FILE* file, int linecount, int linenums_array[]){
+void fill_ids_by_line(FILE* file, int linecount, int ids_by_line[]){
 	int col = 0;
 	int count = 0;
 	int ch;
@@ -101,7 +113,7 @@ void fill_linenums_array(FILE* file, int linecount, int linenums_array[]){
 	while ((char)(ch = fgetc(file)) != EOF){
 		if ((char)ch == '\n' && count < linecount) {
 			if(col < 1) break;
-			linenums_array[count] = reconstruct_number(line, col-1);
+			ids_by_line[count] = reconstruct_number(line, col-1);
 			col = 0;
 			count++;
 			for(int i = 0; i < LINELEN; i++) line[i] = 0;
@@ -113,21 +125,14 @@ void fill_linenums_array(FILE* file, int linecount, int linenums_array[]){
 	REWIND
 }
 
-void print_int_array(int k, int array[k]){
-	for (int i = 0; i < k; i++) {
-		if (!(i%18)) printf("\n");
-		printf("%3.3d:%d ", i, array[i]);
-	}
-	printf("\n");
-}
-
 int get_max_index(int k, int array[k], int uniques[k], int exceptions[]){
-	int max = 0;
+	int max = array[0];
 	int value = 0;
 	int max_index;
 	int i = 0;
 	int j = 0;
 	int exception_count = 0;
+	printf("initial argments first value[0](array, uniques, exceptions) %d %d %d", array[0], uniques[0], exceptions[0]);
 
 	for(int d = 0; d < 3; d++)
 		if (exceptions[d] != -1) exception_count++;
@@ -142,14 +147,14 @@ int get_max_index(int k, int array[k], int uniques[k], int exceptions[]){
 		printf(" %d > %d? ", max, array[i]);
 		if(max > array[i]){
  			max = max; 
-			printf("max: %d   ", max);
-			printf("max index: %d   ", i);
+			// printf("max: %d   ", max);
+			// printf("max index: %d   ", i);
 		}
 		else {
 			max = array[i];
 			max_index = i;
 			value = uniques[i];
-			printf("max: %d   ", array[i]);
+			printf("NEW max: %d   ", array[i]);
 			printf("max index: %d   ", i);
 			printf("uniques[i]: %d", uniques[i]);
 			printf("value: %d", value);
@@ -166,7 +171,7 @@ int get_max_index(int k, int array[k], int uniques[k], int exceptions[]){
 // 57 57 55 67 57 76 78 57 45 43 78 43 76 43 78 57 45 57 76 43 43 76
 // uniques(7):
 // 000:57 001:55 002:67 003:76 004:78 005:45 006:43 
-// frequency array
+// freq array
 // 000:6 001:1 002:1 003:4 004:3 005:2 006:5
 int get_least_index(int k, int array[k], int uniques[k], int exceptions[]){
 	int min = array[0];
@@ -175,8 +180,9 @@ int get_least_index(int k, int array[k], int uniques[k], int exceptions[]){
 	for(int d = 0; d < 3; d++)
 		if (exceptions[d] != -1) exception_count++; // simple. how many items of exception have been set.
 
+	printf("exceptions: %d \n", exception_count);
 	// 2 1 2 67 55 67
-	// for every digit of the unique/frequency array
+	// for every digit of the unique/freq array
 	for(i = 0; i < k; i++) {
 		skip = 0;
 		printf("i=%d checking %d. ", i, uniques[i]);
@@ -193,24 +199,23 @@ int get_least_index(int k, int array[k], int uniques[k], int exceptions[]){
 			// if i need i to advance, I should break or continue. but i'm in another loop, so maybe I just need to set
 			// a flag in the i loop that if a certain flag is set
 		if (skip) continue; // skip to next digit
-		if (exception_count > 0) printf("no exceptions. ");
+		if (exception_count > 0) printf("is ok. ");
 		if (i > k-1 && exception_count > 1) break; // if out of bounds break out
 		printf("%d < %d? ", min, array[i]);
-		if(min <= array[i]){
+		if(min < array[i]){
  			min = min; 
 			// i may need to set exception from here too
 			
-			printf("min is %d   ", min);
-			printf("min index: %d   ", min_index);
+			// printf("min stays %d   ", min);
+			// printf("min index stays %d   ", min_index);
 		}
-		else {
+		else if (min>= array[i]){
 			min = array[i];
 			min_index = i;
 			value = uniques[i];
-			printf("min is %d  ", array[i]);
+			printf("NEW min is %d  ", array[i]);
 			printf("min index: %d  ", i);
-			printf("uniques[i]: %d  ", uniques[i]);
-			printf("value: %d", value);
+			printf("least freq val is %d", value);
 		}
 		printf("\n");
 	}
@@ -238,26 +243,77 @@ int num_of_uniques(int k, int array[k]){
 			count++;
 		}
 	}
-	return count;
+	return count+1;
 }
 
-void generate_unique_array(int k, int array[k], int unique_count, int uniques[unique_count]){
-	int count = 1;
-	uniques[0] = array[0];
-	for (int i = 1; i < k; i++){
-		if (!contains(unique_count, uniques, array[i])){
-			uniques[count] = array[i];
-			count++;
+void generate_freqs(int linecount, int ids_by_line[linecount], int freqs_by_id[linecount]){
+	int seen[linecount];
+	int count = 0;
+	for (int i = 0; i < linecount; i++){
+		if (!contains(i+1, seen, ids_by_line[i])){
+			/* 
+			The ids themselves cannot be indices as they could be anything and for any range. like 500,000-5,000,000. what would i do then.
+			To get the frequency of theoretical numbers from 500k to 5 mil, i necessarily need to record the indices of
+			unique digits, just as I was doing before. These unique digit appearances then act as indices to the full array.
+
+			So the full thing is.
+			Take the full array -> Extract uniques -> Go along full array, adding to a unique sized array every time that unique digit is encountered
+			-> Then in a SEPARATE step, go through the full array, check the entire unique array, add to a unique sized frequency array
+			-> Go along the full array, and check the digit against the unique array, and on a match use that index on the frequency array to look up the frequency of that id. or something.
+			*/
+			seen[i] = ids_by_line[i];
+			freqs_by_id[ids_by_line[i]] = 1;
+		} else {
+			
+			freqs_by_id[ids_by_line[i]]++;
 		}
-		
 	}
-	
 }
 
-void build_frequency_array(int k, int array[k], int unique_count, int uniques[unique_count], int freq_array[unique_count]){
+void generate_unique_freq_array(int k, int array[k], int uniques[], int freq[]){
+	int count = 0;
+	//uniques[0] = array[0];
+	// if for the full array
+	for (int full_array_index = 0; full_array_index < k; full_array_index++){
+		//if it hasn't been seen
+		if (!contains(count+1, uniques, array[full_array_index])){ 
+			if (!(count % 9)) printf("\n"); // line formatter
+			// unique index, original index, original value
+			printf("(%d)%d: %d  ", count, full_array_index, array[full_array_index]);
+			// set the unique array at the unique count to the id -- phrased a bit odd
+			uniques[count] = array[full_array_index];
+			// set the frequency array at the uniques index to the uniques index (to recall it later)
+			freq[count] = count;
+			// increase the unique count
+			count++;
+		} else {
+				
+		}
+	}
+	printf("\n");
+}
+void build_freq_array(int k, int array[k], int unique_count, int uniques[unique_count], int freq_array[unique_count]){
 	for(int i = 0; i < unique_count; i++)
 		for (int j = 0; j < k; j++)
 			if (uniques[i] == array[j]) freq_array[i]++;
+}
+
+void print_freq_graph(int k, int data[k], int freq[k]){
+	for(int i = 0; i < k; i++){
+		printf("%d(%d): ",i, freq[i]);
+		for (int j = 0; j < freq[i]; j++){
+			printf("%d ", data[i]);
+		}
+		printf("\n");
+	}
+}
+
+void print_int_array(int k, int array[k]){
+	for (int i = 0; i < k; i++) {
+		if (!(i%14)) printf("\n");
+		printf("%3.3d:%d ", i, array[i]);
+	}
+	printf("\n");
 }
 
 int ctoi(char c){
