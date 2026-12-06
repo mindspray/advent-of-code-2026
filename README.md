@@ -9,3 +9,6 @@ Encourages brevity. But I'm not good at that obviously anyway.
 
 So. Onto day two! Same thing but from least to greatest. btw first challenge was find 3 most frequent things in a text file.
 
+aaactually i was only on part 2 of day 1 lol. and it stumped me as my original code wasn't so good, so reversing it exposed those flaws.
+Just solved part 2 after a few days. 12/5 to be precise, around 11pm ish. Oh well! Persistence is what matters.
+
