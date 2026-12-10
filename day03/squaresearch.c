@@ -4,6 +4,8 @@
 
 typedef enum { FALSE, TRUE } Bool;
 
+void create_nodes_and_edges(int linecount, int map[ROOT][ROOT], int nodes[ROOT][MAX_COORDS_PER_LINE], int edges[ROOT][MAX_COORDS_PER_LINE]);
+void print_nodes_and_edges(int linecount, int nodes[ROOT][MAX_COORDS_PER_LINE], int edges[ROOT][MAX_COORDS_PER_LINE]);
 int build_map_and_get_linecount(FILE* file, int map[ROOT][ROOT]);
 void print_map(int map[ROOT][ROOT]);
 Bool check_square(int coords[ROOT*ROOT][2]);
@@ -11,89 +13,102 @@ Bool check_square(int coords[ROOT*ROOT][2]);
 int main(void){
 	FILE* file = fopen("./test.txt", "r");
 	int linecount = 0;
-	int lc = 0;
 	int map[ROOT][ROOT] = {0};
-	int y = 0;
-	int i = 0;
-	int j = 0;
-	int x = 0;
-	int pairs_per_line = 0;
+	int i = 0, j = 0, k = 0;
+	int x = 0, y = 0;
 	int nodes[ROOT][MAX_COORDS_PER_LINE];
 	int edges[ROOT][MAX_COORDS_PER_LINE];
-	int total_pairs = 0;
-	int sidecount = 0;
 	int squarecount = 0;
-	int pair;
-	int pair2;
-	int segment = 0;
+	int top_xcoord = 0;
+	int top_xcoord_caboose = 0;
+	int bottom_xcoord = 0;
+	int bottom_xcoord_caboose = 0;
+	int top_segment = 0;
+	int bottom_segment = 0;
+	int top_start = 0;
+	int top_end = 0;
+	int bottom_start = 0;
+	int bottom_end = 0;
 
 	linecount = build_map_and_get_linecount(file, map);
 	printf("linecount: %d\n", linecount);
 	print_map(map);
 
-	/* create coordinate pair array: coords { {j, i}, {j, i}, {j, i} } */
-	for(y = 0; y < linecount; y++){ /* per line */
-		pairs_per_line = 0;
-		for(x = 0; x < linecount; x++){ /* per char */
-			if(map[y][x] == '#'){
-				nodes[y][pairs_per_line] = x; 
-				if(pairs_per_line) edges[y][pairs_per_line-1] = x-nodes[y][pairs_per_line-1];
-				total_pairs++;
-				pairs_per_line++;
-			}
-		}
-		edges[y][pairs_per_line-1] = -pairs_per_line;
-	}
+	create_nodes_and_edges(linecount, map, nodes, edges);
+	print_nodes_and_edges(linecount, nodes, edges);
 
-	for(y = 0; y < linecount; y++){
-		if(y) printf("\n");
-		printf("%d: ",y);
-		for(pair = 0; pair < MAX_COORDS_PER_LINE; pair++){
-			if(edges[y][pair]>0) printf("%3d-%3d->%3d  ", nodes[y][pair], edges[y][pair], nodes[y][pair+1]);
-		}
-	}
-
-	printf("\n");	
-
-	/* something is weird about edges.  i thnk i'm only recording horizontal ones. Yes, and I guess my thinking is i can then test by vertical, and if that vertical length i'm testing, i check the edge for length equality to that y on both top and bottom. yah makes sense. */
-
-/*     edge 
-i	0:#.###  
-  	1:.##.#
-  	2:##.##
-  	3:.#.#.
-y  	4:.##.#
-
-	
-	0:#...#
-  	1:.....
-  	2:..#.#
-  	3:.....
-  	4:#.#.#
-*/
-	/* maybe put a coords per line sized for loop here rather than inside */
-	squarecount = 0;
-	/*for(pair = 0; pair < MAX_COORDS_PER_LINE; pair++){ */
-	for(y = 0; y < linecount; y++){
-		pair = 0;
-		if(edges[y][pair] < 1) continue;
-	 	printf("%d: ",y); 
-		for(pair = 0; pair < MAX_COORDS_PER_LINE; pair++){
-			if(edges[y][pair] < 1) break; /* reached end of line for pairs */
-				printf("%d vertical has #'s ", nodes[y][pair]);
-				segment = 0;
-				pair2 = 0;
-				for(pair2 = pair; pair2 < MAX_COORDS_PER_LINE; pair2++){
-					if(edges[y][pair2] < 1) break;
-					segment += edges[y][pair2];
-					if(nodes[y][pair] == nodes[y+segment][pair]){ /* if start (x's) of the edge line up*/
-					/*printf("edge: %d ", edges[y][pair2]);*/
-					printf("segment: %d ", segment);
-					if (nodes[y][pair2+1] == nodes[y+segment][pair2+1]){ 
-						printf("\n\n\t Line %d has a square of segment size %d. surely at x %d..\n\n\n", y, segment, nodes[y][pair]);
+	for(y = 0; y < linecount-1; y++){ /* Last line has no possible squares so don't test*/
+		top_xcoord = 0;
+	 	printf("y%d ",y); 
+		for(top_xcoord = nodes[y][0]; top_xcoord < MAX_COORDS_PER_LINE; top_xcoord++){
+			/*printf("top_xcoord %d\n", top_xcoord);*/
+			if(edges[y][top_xcoord] < 1) break; /* reached end of line for pairs */
+			top_segment = 0;
+			bottom_segment = 0;
+			top_xcoord_caboose = top_xcoord;
+			bottom_xcoord = 0;
+			bottom_xcoord_caboose = 0;
+			
+			for(top_xcoord_caboose = top_xcoord; top_xcoord_caboose < MAX_COORDS_PER_LINE; top_xcoord_caboose++){
+				printf("top x%d edge %d end seg %d \n", top_xcoord,edges[y][top_xcoord_caboose], top_xcoord_caboose);
+				printf("bottom x%d edge %d end seg %d\n", bottom_xcoord, edges[y+top_segment][bottom_xcoord], bottom_xcoord_caboose);
+				if(edges[y][top_xcoord] < 1) break; /* reached end of line for pairs */
+				if(edges[y][top_xcoord_caboose] < 1) break; /* this doesn't need to break as the */
+				top_start = nodes[y][top_xcoord];
+				top_segment += edges[y][top_xcoord_caboose]; /* why is ths not 4 on the 2nd pass */
+				printf("%d", top_start);
+				printf("<%d>", top_segment);
+				top_end = nodes[y][top_xcoord_caboose+1];
+				printf("%d\n\n", top_end);
+				/*ugh. bottom_start traverses x not by real x coordinate but by pairs that happen to be in that line. complicates things.
+					I cannot use the current top xcoord to simply check down that vertical, as my marker for that horizontal x position is
+					the number of the pair. i need to like loop through each bottom_start, incrementing it until it's node value is at or past
+					the top x. this sucks. */
+				bottom_start = nodes[y+top_segment][bottom_xcoord];
+				printf("nodes[%d + %d][%d] = %d",y, top_segment, top_xcoord, bottom_start);
+				bottom_segment += edges[y+top_segment][bottom_xcoord_caboose];
+				printf("<%d>", bottom_segment);
+				bottom_end = nodes[y+top_segment][bottom_xcoord_caboose+1];
+				printf("%d\n\n", bottom_end);
+				if (top_start != bottom_start /*|| !bottom_segment*/) break;
+				
+				printf("testing if top segment > bottom segment %d > %d\n", top_segment, bottom_segment);
+				if (top_segment > bottom_segment){
+					printf("it is\n");
+					while(bottom_end < top_end && !(edges[y+top_segment][bottom_xcoord_caboose] <= 0)){ /* maybe  need to do top_segment vs bottom_segment */
+						if(edges[y][bottom_xcoord] < 1) break; /* reached end of line for pairs */
+						bottom_segment+=edges[y+top_segment][++bottom_xcoord_caboose];
+						printf("bottom segment is now %d\n", bottom_segment);
+					}
+					if(top_segment==bottom_segment){
 						squarecount++;
-					} /* really not sure what should be pair/pair2 */
+						printf("SquarE!! %d\n", squarecount);
+					}
+				} else {
+					while(top_end < bottom_end && !(edges[y][top_xcoord_caboose] <= 0)){ /* maybe  need to do top_segment vs bottom_segment */
+						if(edges[y][top_xcoord] < 1) break; /* reached end of line for pairs */
+						top_segment+=edges[y][top_xcoord_caboose++];
+						printf("top segment is now %d\n", top_segment);
+					}
+					if(bottom_segment==top_segment){
+						squarecount++;
+						printf("SquarE!! %d\n", squarecount);
+					}
+					/* add together top segments and see if ending x matches bottom edge's end */
 				}
+				/*
+				printf("\n");
+				printf("Testing if top segment start matches bottom segment start aka %d == %d \n", nodes[y][top_xcoord], nodes[y+segment][bottom_xcoord]);
+				if(nodes[y][xcoord] == nodes[y+bottom_segment][xcoord]){ 
+					printf("segment: %d ", segment);
+					printf("\n");
+					printf("Testing if nodes[y][xcoord+1] == nodes[y+segment][xcoord_caboose+1] aka %d == %d \n", nodes[y][xcoord+1], nodes[y+segment][xcoord_caboose+1]);
+					if (nodes[y][xcoord+1] == nodes[y+segment][xcoord_caboose+1]){ 
+						printf("\n\n\t Line %d has a square of segment size %d. surely at x %d..\n\n\n", y, segment, nodes[y][xcoord]);
+						squarecount++;
+					}
+				}
+				*/
 			
 			}
 			/*printf("\n");*/
@@ -102,10 +117,10 @@ y  	4:.##.#
 		/*for (i = 0; i < linecount; i++){
 			if(i == y) continue;*/
 			/* the edges need to be combind to be tested*/
-			/* printf("pair:%d y:%d i:%d Big test! nodes x's: %d == %d y-diff vs top edge:%d == %d y diff vs  bottom edge: %d == %d\n", pair, y, i, nodes[y][pair], nodes[y+i][pair], edges[y][pair], ((y+i)-y), edges[y+i][pair], ((y+i)-y)); */
-			/*if(nodes[y][pair] == nodes[y+i][pair]){
+			/* printf("xcoord:%d y:%d i:%d Big test! nodes x's: %d == %d y-diff vs top edge:%d == %d y diff vs  bottom edge: %d == %d\n", xcoord, y, i, nodes[y][xcoord], nodes[y+i][xcoord], edges[y][xcoord], ((y+i)-y), edges[y+i][xcoord], ((y+i)-y)); */
+			/*if(nodes[y][xcoord] == nodes[y+i][xcoord]){
 				printf("%d & %d: x's match\n", y, y+i);
-				if((nodes[y][pair] == nodes[y+i][pair]) && (edges[y][pair] == ((y+i)-y) && edges[y+i][pair] == ((y+i)-y))){ */
+				if((nodes[y][xcoord] == nodes[y+i][xcoord]) && (edges[y][xcoord] == ((y+i)-y) && edges[y+i][xcoord] == ((y+i)-y))){ */
 				/* y coords b/w left #'s match. need to make sure x edge length matches y straddle */
 					/*printf("square found!\n");
 					squarecount++;
@@ -114,19 +129,18 @@ y  	4:.##.#
 			printf("completed an i pass\n");
 		}*/
 	/*
-	for(pair = 0; pair < MAX_COORDS_PER_LINE; pair++){
-		if(edges[y][pair]>0){
+	for(xcoord = 0; xcoord < MAX_COORDS_PER_LINE; xcoord++){
+		if(edges[y][xcoord]>0){
 			for (j = 0; j < MAX_COORDS_PER_LINE; j++){
-				if (edges[y][pair] == edges[y+edges[y][pair]][j]){
+				if (edges[y][xcoord] == edges[y+edges[y][xcoord]][j]){
 					if(
 				}
 			}
-			printf("%3d-%3d->%3d  ", nodes[y][pair], edges[y][pair], nodes[y][pair+1]);
+			printf("%3d-%3d->%3d  ", nodes[y][xcoord], edges[y][xcoord], nodes[y][xcoord+1]);
 		}
 	}
 	*/
 	}
-	printf("completed an x pass\n");
 	/*}*/
 	printf("squares: %d\n", squarecount);
 
@@ -159,21 +173,6 @@ y  	4:.##.#
 	fclose(file);
 }
 
-/* 	Alright, let's mentally figure out what the x,y math will look like.
-		Given I land on a square's top-left corner, let's go from there. Let's start right.
-		From x,y the next # to the right will be at x+?,y
-		From x+?,y the next # to the bottom will be at x+?,y+?
-		From x+?,y+? the next # to the left will be at x,y+?
-		If all this is true we have a square.
-
-		ok that's all well and good, but that test needs to be run from current element til the end of line times by end of file times
-		PER character. I think that might be an insane amount?
-		What if I get coords of all #'s then do some mathing. Awful sterile solution though. Lemme think about it.
-		ok I got the coords. now i actually think I need the differences between points.
-		once I have those, . no, I need to eliminate a current position from probability when it fails one of the equal side checks
-
-*/
-
 Bool check_square(int coords[MAX_COORDS_PER_LINE][2]){
 	int i = 0;
 	int j = 0;
@@ -191,6 +190,35 @@ Bool check_square(int coords[MAX_COORDS_PER_LINE][2]){
 	}
 
 	return FALSE;
+}
+
+void create_nodes_and_edges(int linecount, int map[ROOT][ROOT], int nodes[ROOT][MAX_COORDS_PER_LINE], int edges[ROOT][MAX_COORDS_PER_LINE]){
+	/* create coordinate xcoord array: coords { {j, i}, {j, i}, {j, i} } */
+	int pairs_per_line = 0;
+	int x, y;
+	for(y = 0; y < linecount; y++){ /* per line */
+		pairs_per_line = 0;
+		for(x = 0; x < linecount; x++){ /* per char */
+			if(map[y][x] == '#'){
+				nodes[y][pairs_per_line] = x; 
+				if(pairs_per_line) edges[y][pairs_per_line-1] = x-nodes[y][pairs_per_line-1];
+				pairs_per_line++;
+			}
+		}
+	}
+}
+
+void print_nodes_and_edges(int linecount, int nodes[ROOT][MAX_COORDS_PER_LINE], int edges[ROOT][MAX_COORDS_PER_LINE]){
+	int y;
+	int xcoord;
+	for(y = 0; y < linecount; y++){
+		if(y) printf("\n");
+		printf("%d: ",y);
+		for(xcoord = 0; xcoord < MAX_COORDS_PER_LINE; xcoord++){
+			if(edges[y][xcoord]>0) printf("%3d-%3d->%3d  ", nodes[y][xcoord], edges[y][xcoord], nodes[y][xcoord+1]);
+		}
+	}
+	printf("\n\n");
 }
 
 int build_map_and_get_linecount(FILE* file, int map[ROOT][ROOT]){
