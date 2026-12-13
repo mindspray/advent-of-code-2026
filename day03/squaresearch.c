@@ -8,14 +8,14 @@ void create_nodes_and_edges(int linecount, int map[ROOT][ROOT], int nodes[ROOT][
 void print_nodes_and_edges(int linecount, int nodes[ROOT][LINEMAX], int edges[ROOT][LINEMAX]);
 int build_map_and_get_linecount(FILE* file, int map[ROOT][ROOT]);
 void print_map(int map[ROOT][ROOT]);
+void print_line(int start, int end, int y, int map[ROOT][ROOT]);
 Bool check_square(int coords[ROOT*ROOT][2]);
 
 int main(void){
-	FILE* file = fopen("./test.txt", "r");
+	FILE* file = fopen("./input.txt", "r");
 	int linecount = 0;
 	int map[ROOT][ROOT] = {0};
-	int i = 0, j = 0, k = 0;
-	int x = 0, y = 0;
+	int y = 0;
 	int nodes[ROOT][LINEMAX];
 	int edges[ROOT][LINEMAX];
 	int squarecount = 0;
@@ -34,130 +34,112 @@ int main(void){
 	print_nodes_and_edges(linecount, nodes, edges);
 
 	for(y = 0; y < linecount-1; y++){ /* Last line has no possible squares so don't test*/
-		start = 0;
 	 	printf("%d:",y); 
 		for(start = 0; start < LINEMAX; start++){
-			if(edges[y][start] < 1) break; /* reached end of line for pairs */
-			top_segment = 0;
-			bottom_segment = 0;
-			bottom_start = 0;
+			top_segment = bottom_segment =  0;
 			for(end = start; end < LINEMAX; end++){
-				bottom_end = bottom_start; /* moving this from the outer loop to the inner loop may have been the key fix */
+				if(edges[y][end] < 1)  break;
+				bottom_end = bottom_start = 0;
 				top_segment += edges[y][end];
 				bottom_segment = edges[y+top_segment][bottom_end];
-				printf("\n\n");
-				printf("          start %d           end %d      bottom start %d       bottom end %d\n", start, end, bottom_start, bottom_end);
-				printf("       start: %d<%d>  ", nodes[y][start], edges[y][start]);
-				printf("     end: %d<%d>", nodes[y][end], edges[y][end]);
-				printf("  next start: %d<%d>  ", nodes[y][start+1], edges[y][start+1]);
-				printf("next end: %d<%d>\n", nodes[y][end+1], edges[y][end+1]);
-				printf("   b[%d]start: %d<%d>  ", y+top_segment, nodes[y+top_segment][bottom_start], edges[y+top_segment][bottom_start]);
-				printf(" b[%d]end: %d<%d>\n", y+top_segment, nodes[y+top_segment][bottom_end], edges[y+top_segment][bottom_end]);
+				if(!bottom_segment)  continue;
+				if(!(nodes[y][end]) && !(edges[y][end])) break;
+				if(y+top_segment >= linecount) continue;
+				if(!(edges[y+top_segment][bottom_start])) continue;
+
+				if(nodes[y][start] > nodes[y+top_segment][bottom_start]){
 				
-				if(!(nodes[y][end]) && !(edges[y][end])) {
-					printf("Break - nodes and edges 0\n");
-					break;
-				}
-				if(y+top_segment >= linecount) {
-					printf("Continue - vertical segment fault\n");
-					continue;
-				}
-				if(!(edges[y+top_segment][bottom_start])) {
-						printf("Break - bottom edge nonexistent\n");
-						break;
-				}
-				while(nodes[y][start] > nodes[y+top_segment][bottom_start] && ((nodes[y][start+1] != 0) && (bottom_start < linecount)) ){
-					printf("While the top start x is greater than the bottom start x, and the edge's end node isn't a 0\n");
-					printf("\nwhile nodes[y][start] > nodes[y+top_segment][bottom_start], increase bottom loops\n");
-					printf("while nodes[%d][%d] > nodes[%d+%d][%d]   %d > %d\n", y,start,y,top_segment,bottom_start, nodes[y][start], nodes[y+top_segment][bottom_start]);
-					bottom_start++;
-					bottom_end++;
+					while((nodes[y][start] > nodes[y+top_segment][bottom_start]) && edges[y+top_segment][bottom_end] > 0) {
+						bottom_start++;
+						bottom_end++;
+						bottom_segment = edges[y+top_segment][bottom_end];
+					}
 					
-					printf("\nincreased bottom_start to %d", bottom_start);
-					printf("\nincreased bottom_end to %d\n", bottom_end);
-					printf("bottom segment is now %d\n", bottom_segment);
-				}
+				} else if (nodes[y][start] < nodes[y+top_segment][bottom_start]) { continue ; }
+				
 				if (nodes[y][start] != nodes[y+top_segment][bottom_start]) {
-					printf("No matching start #\n");
-					break;
+					/*printf("\tNo matching start #\n");*/
+					continue;
+				} else {
+					printf(" %d > %d", nodes[y][start], nodes[y+top_segment][bottom_start]);
+					printf("\tStarts match!\n");	
 				}
+					printf("\n\tbottom_start now %d   ", bottom_start);
+					printf("bottom segment is now %d   ", bottom_segment);
+					printf("bottom_end now %d\n", bottom_end);
+				printf("\n");
+				printf("  [s:%d e:%d bs:%d be:%d] ", start, end, bottom_start, bottom_end);
+				printf("top start: %d<%d> ", nodes[y][start], edges[y][start]);
+				printf("top end: %d<%d> ", nodes[y][end], edges[y][end]);
+				printf("next start: %d<%d> ", nodes[y][start+1], edges[y][start+1]);
+				printf("next end: %d<%d>\n", nodes[y][end+1], edges[y][end+1]);
+				printf("  bt[%d]start: %d<%d> ", y+top_segment, nodes[y+top_segment][bottom_start], edges[y+top_segment][bottom_start]);
+				printf("bt[%d]end: %d<%d> ", y+top_segment, nodes[y+top_segment][bottom_end], edges[y+top_segment][bottom_end]);
+				printf("top_segment <%d> bottom_segment <%d>\n", top_segment, bottom_segment);
+				
 
 				if(edges[y][end] < 1) {
 					printf("break2 - forward edge is 0 \n");
 					break; /* this doesn't need to break as the */
 				}	
-				printf("\t%d", nodes[y][start]);
+				/*
+				printf("[top]%3d:  %d", y, nodes[y][start]);
 				printf("<%d>", top_segment);
 				printf("%d\n", nodes[y][end+1]);
 				
-				printf("\t%d", nodes[y+top_segment][bottom_start]);
+				printf("[btm]%3d:  %d", y+top_segment, nodes[y+top_segment][bottom_start]);
 				printf("<%d>", bottom_segment);
 				printf("%d", nodes[y+top_segment][bottom_end+1]);
 				printf("=nodes[%d + %d][%d]\n",y, top_segment, bottom_start);
+				*/
 				if (nodes[y][start] != nodes[y+top_segment][bottom_start] || (y+top_segment > linecount)) {
 					printf("break3 - top start != bottom start\n");
 					break; 
 				}
 				
-			/* I think the "end" as in the last # position versus the end of where the edge extends to. or something. That's why I called it caboose before. */
-				printf("\ttesting if top segment > bottom segment %d > %d\n", top_segment, bottom_segment);
 				if (top_segment > bottom_segment){
 					while(top_segment != bottom_segment && !(edges[y+top_segment][bottom_end] <= 0)){ /* maybe  need to do top_segment vs bottom_segment */
-						if(edges[y][bottom_start] < 1 || edges[y+top_segment][bottom_end+1] < 1) break; /* reached end of line for pairs */
-						if(bottom_segment>top_segment) break;
+						if(edges[y+top_segment][bottom_start] < 1 || edges[y+top_segment][bottom_end+1] < 1) {
+							printf("Break - bottom segment less than 0\n");
+							break; /* reached end of line for pairs */
+						}
 						bottom_segment+=edges[y+top_segment][++bottom_end];
-						printf("\tbottom segment is now %d   ", bottom_segment);
-						printf("\tbottom end is now %d\n", bottom_end);
-						printf("%d == %d && %d == %d", top_segment, bottom_segment, nodes[y][end+1], nodes[y+top_segment][bottom_end+1]);
-						if((top_segment==bottom_segment) && (nodes[y][end+1] == nodes[y+top_segment][bottom_end+1])){
-							squarecount++;
-							printf("\tSquarE!! %d\n", squarecount);
+						/*printf("\tbottom segment is now %d   ", bottom_segment);
+						printf("\tbottom end is now %d\n", bottom_end); */
+						if(bottom_segment>top_segment) {
+							printf("Break - Bottom segment exceeds top\n");
+							break;
 						}
 					}
-					
-				} else {
-					while(nodes[y][end+1] < nodes[y+top_segment][bottom_end+1] && !(edges[y][end] <= 0)){ /* maybe  need to do top_segment vs bottom_segment */
-						if(edges[y][start] < 1) break; /* reached end of line for pairs */
-						if(top_segment>bottom_segment) break;
-						top_segment+=edges[y][end++];
-						printf("\ttop segment is now %d\n", top_segment);
-					}
-					if((bottom_segment==top_segment) && (nodes[y][end+1] == nodes[y+top_segment][bottom_end+1])){
-						squarecount++;
-						printf("\tSquarE!! %d\n", squarecount);
-					}
 				}
+				if (top_segment == bottom_segment) {
+					printf("[top]%3d: %d", y, nodes[y][start]);
+					printf("<%d>", top_segment);
+					printf("%d\t\t\t", nodes[y][end+1]);
+					print_line(nodes[y][start], nodes[y][end+1], y, map);
+
+					printf("[btm]%3d: %d", y+top_segment, nodes[y+top_segment][bottom_start]);
+					printf("<%d>", bottom_segment);
+					printf("%d", nodes[y+top_segment][bottom_end+1]);
+					printf("=nodes[%d + %d][%d]\t",y, top_segment, bottom_start);
+					print_line(nodes[y+top_segment][bottom_start], nodes[y+top_segment][bottom_end+1], y+top_segment, map);
+					printf("\n");
+					if((top_segment==bottom_segment) && (nodes[y][end+1] == nodes[y+top_segment][bottom_end+1])){
+						squarecount++;
+						printf("\t//////////////////\n");
+						printf("\t/// SquarE!! %d ///\n", squarecount);
+						printf("\t//////////////////\n");
+					}
+						
+				} else {
+						printf("Break - Bottom segment exceeds top\n");
+						continue;
+					}
 			}
 		}
-			}
+		printf("\n");
+	}
 	printf("squares: %d\n", squarecount);
-
-	/* I think I can horizontally test using a for loop until i s. no.
-		Regardless, i can vertically test by taking the difference between the further x and the current x, and seeing if .. noi don't have
-		a way of traversing down given it's a single dimension array of varying "row" length. i need a better way to deal with coords
-	*/
-
-	/*
-	lc = linecount;
-	for(i = 0; i < total_pairs; i++){
-		if((coords[i][1] != coords[i-1][1]) || !i) printf("total_pairs %d %d: ", linecount-(lc---1), i);
-		printf("|%d,%d", coords[i][0], coords[i][1]);
-		if((coords[i][1] != coords[i+1][1])) printf("|\n");
-	}
-
-	for(i = 0; i < total_pairs; i++){
-		if((coords[i][1] != coords[i+1][1])) continue;
-	}
-
-	for (i = 0; i < ROOT; i++){
-		for (j = 0; j < LINEMAX; j++){
-			if(edges[i][j] >= 0) {printf("%d ", edges[i][j]);}
-			else continue;
-		}
-	}
-	*/
-
-
 	fclose(file);
 }
 
@@ -235,5 +217,16 @@ void print_map(int map[ROOT][ROOT]){
 		printf("\n");
 		if (map[i][j] == 0) break;
 	}
+}
+
+void print_line(int start, int end, int y, int map[ROOT][ROOT]){
+	int j;
+	printf("%3d:", y);
+	for(j = 0; j < ROOT; j++){
+		if (j == start || j == end) printf("\x1b[41m%c", map[y][j]);
+		else printf("\x1b[0m%c", map[y][j]);
+		if (map[y][j] == 0) continue;
+	}
+	printf("\x1b[0m\n");
 }
 
