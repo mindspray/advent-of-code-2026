@@ -9,13 +9,15 @@ void print_nodes_and_edges(int linecount, int nodes[ROOT][LINEMAX], int edges[RO
 int build_map_and_get_linecount(FILE* file, int map[ROOT][ROOT]);
 void print_map(int map[ROOT][ROOT]);
 void print_line(int start, int end, int y, int map[ROOT][ROOT]);
+Bool in_bounds(int i, int j, int map[ROOT][ROOT]);
+Bool is_hash(int i, int j, int map[ROOT][ROOT]);
 Bool check_square(int coords[ROOT*ROOT][2]);
 
 int main(void){
 	FILE* file = fopen("./input.txt", "r");
 	int linecount = 0;
 	int map[ROOT][ROOT] = {0};
-	int y = 0;
+	int x = 0, y = 0;
 	int nodes[ROOT][LINEMAX];
 	int edges[ROOT][LINEMAX];
 	int squarecount = 0;
@@ -25,15 +27,43 @@ int main(void){
 	int bottom_end = 0;
 	int top_segment = 0;
 	int bottom_segment = 0;
-
+	int i = 0,  j = 0;
+	int sq = 0;
+	int run = 0;
+	int offset;
+	
+	printf("test ");
 	linecount = build_map_and_get_linecount(file, map);
 	printf("linecount: %d\n", linecount);
 	print_map(map);
 
-	create_nodes_and_edges(linecount, map, nodes, edges);
-	print_nodes_and_edges(linecount, nodes, edges);
+	/*create_nodes_and_edges(linecount, map, nodes, edges);
+	print_nodes_and_edges(linecount, nodes, edges);*/
 
-	for(y = 0; y < linecount-1; y++){ /* Last line has no possible squares so don't test*/
+	for(i = 0; i < ROOT; i++){ /* for every row */
+		for(j = 0; j < ROOT; j++){ /* for every col */
+			if(is_hash(i, j, map) && in_bounds(i+1, j+1, map)){ /* if current pos is a hash and can make a unit square */
+				for(sq = 1; sq < (ROOT-j); sq++){ /* for current col index to the root minus that col index e.g... 141 - 0, 141 - 1, 141-2,... 141-140 */
+					if(!in_bounds(i+sq, j+sq, map)) break; /*if the current square 'end' is in bound */
+					/*if(!in_bounds(sq+1, sq+1, map)) break;  if the next expansion of the square is in bound */
+					if (in_bounds(i+sq, j+sq, map)) { /* if the current square is in bounds and each corner is a hash */
+						printf("%c", (char)map[i+sq][j+sq]);
+						if(	is_hash(i+sq, j, map) &&
+							is_hash(i+sq, j+sq, map) &&
+							is_hash(i, j+sq, map)) {	 
+							printf("i:%d j:%d sq:%d\n", i, j, sq);
+							squarecount++;
+							printf("square %d!\n", squarecount);
+						}
+					}
+				}
+				printf("\n");
+			}
+		}
+	}
+
+	/*
+	for(y = 0; y < linecount-1; y++){
 	 	printf("%d:",y); 
 		for(start = 0; start < LINEMAX; start++){
 			top_segment = bottom_segment =  0;
@@ -58,7 +88,6 @@ int main(void){
 				} else if (nodes[y][start] < nodes[y+top_segment][bottom_start]) { continue ; }
 				
 				if (nodes[y][start] != nodes[y+top_segment][bottom_start]) {
-					/*printf("\tNo matching start #\n");*/
 					continue;
 				} else {
 					printf(" %d > %d", nodes[y][start], nodes[y+top_segment][bottom_start]);
@@ -80,32 +109,22 @@ int main(void){
 
 				if(edges[y][end] < 1) {
 					printf("break2 - forward edge is 0 \n");
-					break; /* this doesn't need to break as the */
+					break;
 				}	
-				/*
-				printf("[top]%3d:  %d", y, nodes[y][start]);
-				printf("<%d>", top_segment);
-				printf("%d\n", nodes[y][end+1]);
 				
-				printf("[btm]%3d:  %d", y+top_segment, nodes[y+top_segment][bottom_start]);
-				printf("<%d>", bottom_segment);
-				printf("%d", nodes[y+top_segment][bottom_end+1]);
-				printf("=nodes[%d + %d][%d]\n",y, top_segment, bottom_start);
-				*/
 				if (nodes[y][start] != nodes[y+top_segment][bottom_start] || (y+top_segment > linecount)) {
 					printf("break3 - top start != bottom start\n");
 					break; 
 				}
 				
 				if (top_segment > bottom_segment){
-					while(top_segment != bottom_segment && !(edges[y+top_segment][bottom_end] <= 0)){ /* maybe  need to do top_segment vs bottom_segment */
+					while(top_segment != bottom_segment && !(edges[y+top_segment][bottom_end] <= 0)){ 
 						if(edges[y+top_segment][bottom_start] < 1 || edges[y+top_segment][bottom_end+1] < 1) {
 							printf("Break - bottom segment less than 0\n");
-							break; /* reached end of line for pairs */
+							break; 
 						}
 						bottom_segment+=edges[y+top_segment][++bottom_end];
-						/*printf("\tbottom segment is now %d   ", bottom_segment);
-						printf("\tbottom end is now %d\n", bottom_end); */
+						
 						if(bottom_segment>top_segment) {
 							printf("Break - Bottom segment exceeds top\n");
 							break;
@@ -139,6 +158,7 @@ int main(void){
 		}
 		printf("\n");
 	}
+	*/
 	printf("squares: %d\n", squarecount);
 	fclose(file);
 }
@@ -230,3 +250,10 @@ void print_line(int start, int end, int y, int map[ROOT][ROOT]){
 	printf("\x1b[0m\n");
 }
 
+Bool is_hash(int i, int j, int map[ROOT][ROOT]){
+	return ((char)map[i][j] == '#') ? TRUE : FALSE;
+}
+
+Bool in_bounds(int i, int j, int map[ROOT][ROOT]){
+	return ((char)map[i][j] == '.' || (char)map[i][j] == '#') ? TRUE : FALSE;
+}
